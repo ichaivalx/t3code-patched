@@ -389,9 +389,7 @@ jobs:
           fi
           notes="Official [$TAG](https://github.com/$UPSTREAM/releases/tag/$TAG) (\`${SHA:0:12}\`) with the review rule patch (extends $UPSTREAM#54356). Windows x64 only, unsigned."
           if [[ "$MERGED" == "true" ]]; then
-            notes="$notes
-
-**Upstream has merged #54356.** This build still replaces it with the broader rule."
+            notes+=$'\n\n**Upstream has merged #54356.** This build still replaces it with the broader rule.'
           fi
           # The tag goes on the default branch head: GITHUB_TOKEN may not tag a commit whose workflow files differ from it.
           gh release create "$TAG" release/* \
