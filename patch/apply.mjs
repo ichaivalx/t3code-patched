@@ -1,7 +1,7 @@
 // Lets the user's own instructions (AGENTS.md, CLAUDE.md, skills) keep a delegated reviewer and send
 // review fixes to the child that implemented them. Extends https://github.com/pingdotgg/t3code/pull/54356.
 // Run from the upstream repository root.
-import { readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 
 const file = "packages/provider-core/src/server/orchestrationInstructions.ts";
 
@@ -22,4 +22,6 @@ if (match === undefined) {
   process.exit(1);
 }
 writeFileSync(file, source.replace(match, patched));
-console.log("Patched review rule.");
+const merged = match === upstream[1];
+console.log(`Patched review rule (upstream #54356 merged: ${merged}).`);
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `merged=${merged}\n`);

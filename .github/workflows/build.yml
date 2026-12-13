@@ -109,6 +109,8 @@ jobs:
     if: needs.prepare.outputs.build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      merged: ${{ steps.patch.outputs.merged }}
     steps:
       - name: Checkout upstream
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -124,6 +126,7 @@ jobs:
           persist-credentials: false
 
       - name: Apply patch
+        id: patch
         run: |
           node .patcher/patch/apply.mjs
           rm -rf .patcher
@@ -361,7 +364,7 @@ jobs:
 
   publish:
     name: Publish release
-    needs: [prepare, desktop_win]
+    needs: [prepare, bundle, desktop_win]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -378,12 +381,18 @@ jobs:
           TAG: ${{ needs.prepare.outputs.tag }}
           VERSION: ${{ needs.prepare.outputs.version }}
           SHA: ${{ needs.prepare.outputs.sha }}
+          MERGED: ${{ needs.bundle.outputs.merged }}
         run: |
           set -euo pipefail
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release delete "$TAG" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag
           fi
           notes="Official [$TAG](https://github.com/$UPSTREAM/releases/tag/$TAG) (\`${SHA:0:12}\`) with the review rule patch (extends $UPSTREAM#54356). Windows x64 only, unsigned."
+          if [[ "$MERGED" == "true" ]]; then
+            notes="$notes
+
+**Upstream has merged #54356.** This build still replaces it with the broader rule."
+          fi
           gh release create "$TAG" release/* \
             -R "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
