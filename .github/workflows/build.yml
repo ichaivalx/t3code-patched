@@ -143,7 +143,7 @@ jobs:
         run: vp run build:desktop:bundle
 
       - name: Check the bundle carries the patch
-        run: grep -rlq "unless the user asks to keep the reviewer" apps/server/dist
+        run: grep -rlq "send fixes to the child that implemented the change" apps/server/dist
 
       - name: Stage web asset manifest
         run: |
@@ -227,7 +227,7 @@ jobs:
         run: node apps/server/scripts/cli.ts build-exe --verbose
 
       - name: Check the executable carries the patch
-        run: grep -rlq "unless the user asks to keep the reviewer" apps/server/dist-exe
+        run: grep -rlq "send fixes to the child that implemented the change" apps/server/dist-exe
 
       - name: Stage resource monitor for the CLI archive
         run: |
@@ -383,7 +383,7 @@ jobs:
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release delete "$TAG" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag
           fi
-          notes="Official [$TAG](https://github.com/$UPSTREAM/releases/tag/$TAG) (\`${SHA:0:12}\`) with the reviewer reuse rule from $UPSTREAM#54356. Windows x64 only, unsigned."
+          notes="Official [$TAG](https://github.com/$UPSTREAM/releases/tag/$TAG) (\`${SHA:0:12}\`) with the review rule patch (extends $UPSTREAM#54356). Windows x64 only, unsigned."
           gh release create "$TAG" release/* \
             -R "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
