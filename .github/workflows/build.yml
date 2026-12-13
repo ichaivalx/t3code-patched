@@ -384,16 +384,19 @@ jobs:
           MERGED: ${{ needs.bundle.outputs.merged }}
         run: |
           set -euo pipefail
-          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release delete "$TAG" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag
-          fi
           notes="Official [$TAG](https://github.com/$UPSTREAM/releases/tag/$TAG) (\`${SHA:0:12}\`) with the review rule patch (extends $UPSTREAM#54356). Windows x64 only, unsigned."
           if [[ "$MERGED" == "true" ]]; then
             notes+=$'\n\n**Upstream has merged #54356.** This build still replaces it with the broader rule.'
           fi
-          # The tag goes on the default branch head: GITHUB_TOKEN may not tag a commit whose workflow files differ from it.
-          gh release create "$TAG" release/* \
-            -R "$GITHUB_REPOSITORY" \
-            --prerelease \
-            --title "T3 Code Nightly $VERSION (patched)" \
-            --notes "$notes"
+          # A forced rebuild replaces the assets in place, so the release never disappears.
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* -R "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --notes "$notes"
+          else
+            # The tag goes on the default branch head: GITHUB_TOKEN may not tag a commit whose workflow files differ from it.
+            gh release create "$TAG" release/* \
+              -R "$GITHUB_REPOSITORY" \
+              --prerelease \
+              --title "T3 Code Nightly $VERSION (patched)" \
+              --notes "$notes"
+          fi
