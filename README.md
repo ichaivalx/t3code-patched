@@ -7,7 +7,9 @@ Builds the official [T3 Code](https://github.com/pingdotgg/t3code) Nightly (Wind
 
 ## Build
 
-Actions → **Build patched nightly** → Run workflow. Leaving `tag` empty builds the latest official Nightly. Results are published to Releases.
+Every 30 minutes it checks whether upstream has released a new Nightly, and builds and publishes it automatically if so. Each new version is attempted only once automatically; if that attempt fails, it won't retry by itself.
+
+To trigger manually: Actions → **Build patched nightly** → Run workflow. Leaving `tag` empty builds the latest official Nightly, and checking `force` rebuilds a version that has already been built.
 
 ```sh
 gh workflow run build.yml -R ichaivalx/t3code-patched

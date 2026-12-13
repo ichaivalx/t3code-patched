@@ -1,6 +1,9 @@
 name: Build patched nightly
 
 on:
+  # Follows upstream nightlies; each new tag is attempted once automatically.
+  schedule:
+    - cron: "17,47 * * * *"
   workflow_dispatch:
     inputs:
       tag:
@@ -37,8 +40,18 @@ jobs:
       tag: ${{ steps.resolve.outputs.tag }}
       version: ${{ steps.resolve.outputs.version }}
       sha: ${{ steps.resolve.outputs.sha }}
-      build: ${{ steps.resolve.outputs.build }}
+      build: ${{ steps.resolve.outputs.build == 'true' && steps.attempted.outputs.cache-hit != 'true' }}
+    permissions:
+      actions: write
+      contents: read
     steps:
+      # Public repositories disable scheduled workflows after 60 days without activity.
+      - name: Keep the schedule enabled
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/enable"
+
       - id: resolve
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,6 +81,27 @@ jobs:
             echo "build=$build"
           } >> "$GITHUB_OUTPUT"
           echo "Upstream $tag at $sha (build: $build)"
+
+      # A scheduled run that failed is not retried for the same tag; run the workflow manually instead.
+      - name: Check for an earlier scheduled attempt
+        id: attempted
+        if: github.event_name == 'schedule' && steps.resolve.outputs.build == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .attempt
+          key: attempt-${{ steps.resolve.outputs.tag }}
+          lookup-only: true
+
+      - name: Record this attempt
+        if: github.event_name == 'schedule' && steps.resolve.outputs.build == 'true' && steps.attempted.outputs.cache-hit != 'true'
+        run: mkdir -p .attempt && touch .attempt/marker
+
+      - name: Save this attempt
+        if: github.event_name == 'schedule' && steps.resolve.outputs.build == 'true' && steps.attempted.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .attempt
+          key: attempt-${{ steps.resolve.outputs.tag }}
 
   bundle:
     name: Build JS bundle
