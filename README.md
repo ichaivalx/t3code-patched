@@ -2,10 +2,10 @@
 
 Builds the official [T3 Code](https://github.com/pingdotgg/t3code) Nightly (Windows x64) with one extra change: the user's instructions (said in the moment, or written in `AGENTS.md`, `CLAUDE.md`, or skills) can override two of T3's Review rules:
 
-- A re-check goes back to the original reviewer (`t3_thread_send` to its `childThreadId`) instead of always opening a fresh `delegate_task`. This extends [pingdotgg/t3code#54356](https://github.com/pingdotgg/t3code/pull/54356).
+- A re-check goes back to the original reviewer (`t3_thread_send` to its `childThreadId`) instead of opening a fresh `delegate_task`. Upstream [pingdotgg/t3code#54356](https://github.com/pingdotgg/t3code/pull/54356) only honors this when the user asks directly.
 - Review findings go back to the subagent that did the implementation instead of the main thread fixing small ones itself.
 
-This repo doesn't contain upstream source. Each build checks out the chosen official Nightly tag and replaces that one line with [`patch/apply.mjs`](patch/apply.mjs). Whether upstream has merged #54356 or not, it gets replaced with this repo's version. If upstream rewrites the line some other way, the build fails and the script needs updating.
+This repo doesn't contain upstream source. Each build checks out the chosen official Nightly tag and rewrites those two Review rules with [`patch/apply.mjs`](patch/apply.mjs). If upstream rewrites them, the build fails and the script needs updating.
 
 The version number matches the corresponding official Nightly. Installs made with this build update from this repo's Releases. The installer is unsigned.
 
