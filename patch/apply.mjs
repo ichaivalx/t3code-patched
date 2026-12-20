@@ -1,28 +1,23 @@
-// Lets the user's own instructions (AGENTS.md, CLAUDE.md, skills) keep a delegated reviewer and send
-// review fixes to the child that implemented them. Extends https://github.com/pingdotgg/t3code/pull/54356.
+// Removes T3's default Review routing so the user's own instructions (AGENTS.md, CLAUDE.md, skills)
+// decide whether a re-check reuses the reviewer and who fixes the findings.
 // Run from the upstream repository root.
 import { readFileSync, writeFileSync } from "node:fs";
 
 const file = "packages/provider-core/src/server/orchestrationInstructions.ts";
 
-const replacements = [
-  [
-    "- If the user wants to keep working with a reviewer, continue",
-    "- If the user, directly or in their instructions (AGENTS.md, CLAUDE.md, skills), wants to keep working with a reviewer, continue",
-  ],
-  [
-    "- Fix small findings yourself. ",
-    "- Fix small findings yourself, unless the user's instructions send review fixes to the child that implemented the change: then \\`t3_thread_send\\` them to it. ",
-  ],
+const removals = [
+  "- Start a new \\`delegate_task\\` by default for reviews and re-checks. Include the original brief, prior findings and objections.\n",
+  "- If the user wants to keep working with a reviewer, continue the delegate's thread with \\`t3_thread_send\\` even after the review ends. For native reviewers, use the provider's follow-up tool if available.\n",
+  "Fix small findings yourself. ",
 ];
 
 let source = readFileSync(file, "utf8");
-for (const [from, to] of replacements) {
-  if (source.split(from).length !== 2) {
-    console.error(`The review rules changed upstream ("${from}"); update ${import.meta.filename}.`);
+for (const text of removals) {
+  if (source.split(text).length !== 2) {
+    console.error(`The review rules changed upstream ("${text.trim()}"); update ${import.meta.filename}.`);
     process.exit(1);
   }
-  source = source.replace(from, to);
+  source = source.replace(text, "");
 }
 writeFileSync(file, source);
-console.log("Patched review rules.");
+console.log("Removed the default review rules.");
