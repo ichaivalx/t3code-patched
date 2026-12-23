@@ -7,7 +7,7 @@ const file = "packages/provider-core/src/server/orchestrationInstructions.ts";
 
 const removals = [
   "- Start a new \\`delegate_task\\` by default for reviews and re-checks. Include the original brief, prior findings and objections.\n",
-  "- If the user wants to keep working with a reviewer, continue the delegate's thread with \\`t3_thread_send\\` even after the review ends. For native reviewers, use the provider's follow-up tool if available.\n",
+  "- User wants to keep working with a reviewer: \\`t3_thread_send\\` to the delegate's thread even after it ends. Native: the provider's follow-up tool, if any.\n",
   "Fix small findings yourself. ",
 ];
 

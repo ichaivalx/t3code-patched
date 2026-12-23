@@ -144,7 +144,7 @@ jobs:
 
       - name: Check the bundle carries the patch
         run: |
-          grep -rlqF -- "- If the user asks for fewer delegates" apps/server/dist
+          grep -rlqF -- "- Asked for fewer delegates" apps/server/dist
           ! grep -rlqF -- "by default for reviews and re-checks" apps/server/dist
 
       - name: Stage web asset manifest
@@ -230,7 +230,7 @@ jobs:
 
       - name: Check the executable carries the patch
         run: |
-          grep -rlqF -- "- If the user asks for fewer delegates" apps/server/dist-exe
+          grep -rlqF -- "- Asked for fewer delegates" apps/server/dist-exe
           ! grep -rlqF -- "by default for reviews and re-checks" apps/server/dist-exe
 
       - name: Stage resource monitor for the CLI archive
