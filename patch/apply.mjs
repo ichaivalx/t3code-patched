@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 const file = "packages/provider-core/src/server/orchestrationInstructions.ts";
 
 const removals = [
-  "- Start a new \\`delegate_task\\` by default for reviews and re-checks. Include the original brief, prior findings and objections.\n",
+  "- Reviews and re-checks: a new \\`delegate_task\\` by default, with original brief, prior findings and objections.\n",
   "- User wants to keep working with a reviewer: \\`t3_thread_send\\` to the delegate's thread even after it ends. Native: the provider's follow-up tool, if any.\n",
   "Fix small findings yourself. ",
 ];
